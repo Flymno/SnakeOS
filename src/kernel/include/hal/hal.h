@@ -16,6 +16,7 @@
 /* Device Definitions */
 #define DEV_CONSOLE 0
 #define DEV_MEMMANAGER 1
+#define DEV_RTC 2
 
 /* Command Data Defitions */
 typedef struct CmdIdentResponse
@@ -34,6 +35,7 @@ typedef struct
 {
     HALDevice_t* active_console;
     HALDevice_t* memory_manager;
+    HALDevice_t* active_rtc;
 } HAL_t;
 
 typedef HALDevice_t* (*hal_registration_callback_t)();

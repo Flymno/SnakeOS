@@ -1,5 +1,6 @@
 #include <common/types.h>
 #include <hal/hal.h>
+#include <hal/rtc.h>
 #include <lib/stdio.h>
 #include <memory/map.h>
 
@@ -40,9 +41,14 @@ static void hal_device_dump(void) {
 }
 
 void kmain(void) {
+    hal_device_dump();
+
     printf("\n---------- Welcome To SnakeOS ----------\n");
+
+    RTCTimeData_t bootTime;
+    HAL->active_rtc->control(CMD_READ, (hal_arg_t)0, (hal_arg_t)&bootTime);
+    printf("Boot time: 20%02u-%02u-%02u %02u:%02u:%02u\n", bootTime.year, bootTime.month, bootTime.dayOfMonth, bootTime.hours, bootTime.minutes, bootTime.seconds);
 
     memory_map_dump();
     printf("\n");
-    hal_device_dump();
 }

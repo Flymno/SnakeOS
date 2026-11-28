@@ -53,6 +53,13 @@ void HAL_init() {
                     }
                     break;
                 }
+
+                case DEV_RTC: {
+                    if (!HAL->active_rtc) {
+                        HAL->active_rtc = dev;
+                    }
+                    break;
+                }
                 
                 default:
                     break;

@@ -1,5 +1,6 @@
 #include <common/types.h>
 #include <arch/drivers/serial.h>
+#include <arch/drivers/rtc.h>
 #include <hal/hal.h>
 #include <arch/boot/multiboot2.h>
 #include <arch/boot/mmap_parse.h>
@@ -18,6 +19,7 @@ void arch_kinit(u32 multiboot2Magic, u32 multiboot2InfoAddr) {
 	pmm_init((uintptr_t)_vEnd);
 
     hal_register_device(serial_hal_registration);
+    hal_register_device(rtc_hal_registration);
     HAL_init();
 
     kmain();

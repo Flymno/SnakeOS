@@ -10,7 +10,7 @@ PAGE_WRITABLE equ 1 << 1
 PAGE_HUGE equ 1 << 7
 
 section .bootstrap.bss nobits noexec write alloc
-align 16
+align 4096
 
 earlyPML4: resq 512
 earlyPDPLow: resq 512
