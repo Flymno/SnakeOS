@@ -72,7 +72,7 @@ void HAL_init() {
 
 status_t hal_register_device(hal_registration_callback_t cb) {
     if(!cb) {
-        return FAILURE;
+        return ERR_INVALID_ARG;
     }
 
     if (listInited == false) {
@@ -82,18 +82,21 @@ status_t hal_register_device(hal_registration_callback_t cb) {
 
     HALDevice_t *newDevice = cb();
     if (!newDevice) {
-        return FAILURE;
+        return ERR_NO_MEM;
     }
 
     HALDevEntry_t *newHALEntry = kmalloc(sizeof(HALDevEntry_t));
     if (!newHALEntry) {
-        return FAILURE;
+        kfree(newDevice);
+        return ERR_NO_MEM;
     }
 
     newHALEntry->dev = newDevice;
 
-    if (newHALEntry->dev->control(CMD_INIT, 0, 0) == FAILURE) {
-        return FAILURE;
+    if (IS_ERR(newHALEntry->dev->control(CMD_INIT, 0, 0))) {
+        kfree(newDevice);
+        kfree(newHALEntry);
+        return ERR_GENERIC;
     }
 
     ListNode_t *cur = &hal_dev_head;

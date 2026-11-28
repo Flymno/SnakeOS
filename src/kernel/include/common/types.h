@@ -20,7 +20,11 @@ typedef uint64_t phys_addr_t;
 
 typedef s32 status_t;
 #define SUCCESS 0
-#define FAILURE -1
+#define ERR_GENERIC -1
+#define ERR_NO_MEM -2
+#define ERR_INVALID_ARG -3
+#define IS_OK(s) ((s) >= 0)
+#define IS_ERR(s) ((s) < 0)
 
 typedef uintptr_t hal_arg_t;
 

@@ -29,7 +29,7 @@ static void memory_map_dump(void) {
 
 static bool hal_device_dump_callback(const HALDevice_t* device) {
     CmdIdentResponse_t ident = {0};
-    if (device->control(CMD_IDENT, (hal_arg_t)0, (hal_arg_t)&ident) == FAILURE) {
+    if (IS_ERR(device->control(CMD_IDENT, (hal_arg_t)0, (hal_arg_t)&ident))) {
         return false;
     }
     printf("Found Device: %s\n", ident.name);

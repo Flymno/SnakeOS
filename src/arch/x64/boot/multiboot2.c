@@ -28,7 +28,7 @@ size_t callbackCount;
 */
 status_t multiboot2_verify(u32 multiboot2Magic) {
 	if (multiboot2Magic == MULTIBOOT2_MAGIC) { return SUCCESS;}
-	return FAILURE;
+	return ERR_INVALID_ARG;
 }
 
 void multiboot2_register_callback(multiboot2_tag_callback_t cb) {

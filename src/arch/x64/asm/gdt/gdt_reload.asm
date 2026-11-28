@@ -13,7 +13,7 @@ reload_segment_registers:
     push 0x08
     lea rax, [rel flush]
     push rax
-	retf                     ;Far jump to reload CS with kernel code segment
+	retq                     ;Far jump to reload CS with kernel code segment
 
 flush:
 	ret                      ;Return to caller

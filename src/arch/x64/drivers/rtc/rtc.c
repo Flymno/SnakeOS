@@ -124,7 +124,7 @@ static status_t control(uint32_t CMD, hal_arg_t in, hal_arg_t out) {
 
         case CMD_READ: {
             if (!out) {
-                return FAILURE;
+                return ERR_INVALID_ARG;
             }
 
             RTCTimeData_t *time = (RTCTimeData_t *)out;
@@ -134,7 +134,7 @@ static status_t control(uint32_t CMD, hal_arg_t in, hal_arg_t out) {
 
         case CMD_IDENT: {
             if (!out) {
-                return FAILURE;
+                return ERR_INVALID_ARG;
             }
 
             CmdIdentResponse_t *ident = (CmdIdentResponse_t *)out;
@@ -144,12 +144,13 @@ static status_t control(uint32_t CMD, hal_arg_t in, hal_arg_t out) {
         }
         
        default:
-            return FAILURE;
+            return ERR_INVALID_ARG;
     }
 }
 
 HALDevice_t* rtc_hal_registration(void) {
     HALDevice_t *devInfo = kmalloc(sizeof(HALDevice_t));
+    if (!devInfo) return NULL;
     devInfo->control = control;
 
     return devInfo;
