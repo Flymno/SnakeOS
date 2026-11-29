@@ -96,14 +96,14 @@ void* kmalloc(size_t objSize) {
 
         newAlloc->provider = NULL;
     } else {
-        HAL->active_page_provider->control(CMD_CTRL, (hal_arg_t)0, (hal_arg_t)&allocatedPages); //placeholder: this is an allocation request
+        allocatedPages = page_alloc(pageCount);
         if (allocatedPages == NULL) {
             return NULL;
         }
         
         newAlloc = kmalloc(sizeof(BigAllocation_t));
         if (!newAlloc) {
-            HAL->active_page_provider->control(CMD_CTRL, (hal_arg_t)0, (hal_arg_t)0); //placeholder: this is a free request
+            page_free(allocatedPages, pageCount);
             return NULL;
         }
 
