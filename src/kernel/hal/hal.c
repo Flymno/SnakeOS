@@ -25,51 +25,6 @@ static void list_init() {
     hal_dev_head.next = &hal_dev_head;
 }
 
-void HAL_init() {
-    if (!listInited) {
-        list_init();
-        listInited = true;
-    }
-    
-    ListNode_t *cur = hal_dev_head.next;
-    while (cur != &hal_dev_head) {
-        HALDevEntry_t *entry = container_of(cur, HALDevEntry_t, link);
-        HALDevice_t *dev = entry->dev;
-
-        CmdIdentResponse_t ident = {0};
-        if (dev->control(CMD_IDENT, (hal_arg_t)0, (hal_arg_t)&ident) == SUCCESS) {
-            switch (ident.dev_type)
-            {
-                case DEV_CONSOLE: {
-                    if (!HAL->active_console) {
-                        HAL->active_console = dev;
-                    }
-                    break;
-                }
-
-                case DEV_MEMMANAGER: {
-                    if (!HAL->memory_manager) {
-                        HAL->memory_manager = dev;
-                    }
-                    break;
-                }
-
-                case DEV_RTC: {
-                    if (!HAL->active_rtc) {
-                        HAL->active_rtc = dev;
-                    }
-                    break;
-                }
-                
-                default:
-                    break;
-            }
-        }
-
-        cur = cur->next;
-    }
-}
-
 status_t hal_register_device(hal_registration_callback_t cb) {
     if(!cb) {
         return ERR_INVALID_ARG;
@@ -98,6 +53,43 @@ status_t hal_register_device(hal_registration_callback_t cb) {
         kfree(newHALEntry);
         return ERR_GENERIC;
     }
+
+    CmdIdentResponse_t ident = {0};
+        if (newDevice->control(CMD_IDENT, (hal_arg_t)0, (hal_arg_t)&ident) == SUCCESS) {
+            switch (ident.dev_type)
+            {
+                case DEV_CONSOLE: {
+                    if (!HAL->active_console) {
+                        HAL->active_console = newDevice;
+                    }
+                    break;
+                }
+
+                case DEV_MMU: {
+                    if (!HAL->active_mmu) {
+                        HAL->active_mmu = newDevice;
+                    }
+                    break;
+                }
+                
+                case DEV_PAGE_PROVIDER: {
+                    if (!HAL->active_page_provider) {
+                        HAL->active_page_provider = newDevice;
+                    }
+                    break;
+                }
+
+                case DEV_RTC: {
+                    if (!HAL->active_rtc) {
+                        HAL->active_rtc = newDevice;
+                    }
+                    break;
+                }
+                
+                default:
+                    break;
+            }
+        }
 
     ListNode_t *cur = &hal_dev_head;
     while (cur->next != &hal_dev_head) {

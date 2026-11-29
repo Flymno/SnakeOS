@@ -2,18 +2,20 @@
 #define SLAB_H_
 
 #include <common/types.h>
+#include <hal/hal.h>
 
 #define SLAB_MAGIC 0x534C4142
 
 //forward declarations are necessary here
-typedef struct Slot_s Slot_t;
-typedef struct SlabPage_s SlabPage_t;
+typedef struct Slot Slot_t;
+typedef struct SlabPage SlabPage_t;
 
-struct Slot_s {
+struct Slot {
     Slot_t* next;
 };
 
-struct SlabPage_s {
+struct SlabPage {
+    HALDevice_t* provider;
     u32 checksum;
     SlabPage_t* next;
     Slot_t* freeList;

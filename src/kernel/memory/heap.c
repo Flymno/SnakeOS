@@ -4,6 +4,9 @@
 #include <memory/pmm.h>
 #include <common/memory_defs.h>
 #include <lib/stdio.h>
+#include <hal/hal.h>
+#include <hal/page_provider.h>
+#include <drivers/page_provider.h>
 
 SlabPage_t* buckets[9];
 size_t sizes[9] = {8, 16, 32, 64, 128, 256, 512, 1024, 2048};
@@ -12,6 +15,7 @@ void kfree(void* obj);
 
 typedef struct BigAllocation_s BigAllocation_t;
 struct BigAllocation_s {
+    HALDevice_t* provider;
     uintptr_t baseAddr;
     size_t pageCount;
     BigAllocation_t* next;
@@ -39,7 +43,21 @@ static bool big_alloc_free(void* obj) {
     }
     if (curr == NULL) return false;
     
-    pfree(v2p(curr->baseAddr), curr->pageCount);
+    if (curr->provider == NULL) {
+        pfree(v2p(curr->baseAddr), curr->pageCount);
+    } else {
+        if (curr->provider != HAL->active_page_provider) {
+            PageProviderReq_t req = (PageProviderReq_t){
+                .op = PAGE_OP_FREE,
+                .addr = (void*)curr->baseAddr,
+                .pageCount = curr->pageCount
+            };
+
+            curr->provider->control(CMD_CTRL, (hal_arg_t)&req, (hal_arg_t)0);
+        } else {
+            page_free((void*)curr->baseAddr, curr->pageCount);
+        }
+    }
 
     if (prev == NULL) {
         bigAllocationList = curr->next;
@@ -60,17 +78,36 @@ void* kmalloc(size_t objSize) {
     }
 
     size_t pageCount = (objSize + PAGE_SIZE - 1) / PAGE_SIZE;
+    void* allocatedPages;
+    BigAllocation_t* newAlloc;
 
-    void* allocatedPages = (void*)palloc(pageCount, PALLOC_LOWMEM);
-    if (allocatedPages == NULL) {
-        return NULL;
-    }
-    allocatedPages = p2v(allocatedPages);
+    if (!HAL->active_page_provider) {
+        allocatedPages = (void*)palloc(pageCount, PALLOC_LOWMEM);
+        if (allocatedPages == NULL) {
+            return NULL;
+        }
+        allocatedPages = (void*)p2v(allocatedPages);
 
-    BigAllocation_t* newAlloc = kmalloc(sizeof(BigAllocation_t));
-    if (!newAlloc) {
-        pfree(v2p((uintptr_t)allocatedPages), pageCount);
-        return NULL;
+        newAlloc = kmalloc(sizeof(BigAllocation_t));
+        if (!newAlloc) {
+            pfree(v2p((uintptr_t)allocatedPages), pageCount);
+            return NULL;
+        }
+
+        newAlloc->provider = NULL;
+    } else {
+        HAL->active_page_provider->control(CMD_CTRL, (hal_arg_t)0, (hal_arg_t)&allocatedPages); //placeholder: this is an allocation request
+        if (allocatedPages == NULL) {
+            return NULL;
+        }
+        
+        newAlloc = kmalloc(sizeof(BigAllocation_t));
+        if (!newAlloc) {
+            HAL->active_page_provider->control(CMD_CTRL, (hal_arg_t)0, (hal_arg_t)0); //placeholder: this is a free request
+            return NULL;
+        }
+
+        newAlloc->provider = HAL->active_page_provider;
     }
 
     newAlloc->baseAddr = (uintptr_t)allocatedPages;

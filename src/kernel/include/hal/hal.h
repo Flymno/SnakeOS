@@ -3,20 +3,22 @@
 
 #include <common/types.h>
 
-#define HAL_DEV_NAME_MAX 32
+#define HAL_DEV_NAME_MAX 64
 
 /* Command Definitions */
 #define CMD_PUT 0
 #define CMD_WRITE 1
-#define CMD_READ 2
-#define CMD_INIT 3
-#define CMD_IDENT 4
-#define CMD_CTRL 5
+#define CMD_GET 2
+#define CMD_READ 3
+#define CMD_INIT 4
+#define CMD_IDENT 5
+#define CMD_CTRL 6
 
 /* Device Definitions */
 #define DEV_CONSOLE 0
-#define DEV_MEMMANAGER 1
+#define DEV_MMU 1
 #define DEV_RTC 2
+#define DEV_PAGE_PROVIDER 3
 
 /* Command Data Defitions */
 typedef struct CmdIdentResponse
@@ -34,7 +36,8 @@ typedef struct HALDevice_t
 typedef struct
 {
     HALDevice_t* active_console;
-    HALDevice_t* memory_manager;
+    HALDevice_t* active_mmu;
+    HALDevice_t* active_page_provider;
     HALDevice_t* active_rtc;
 } HAL_t;
 
@@ -45,6 +48,5 @@ extern HAL_t* HAL;
 
 status_t hal_register_device(hal_registration_callback_t cb);
 void hal_foreach_device(hal_device_callback_t cb);
-void HAL_init(void);
 
 #endif

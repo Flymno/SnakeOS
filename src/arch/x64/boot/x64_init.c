@@ -6,7 +6,9 @@
 #include <arch/boot/multiboot2.h>
 #include <arch/boot/mmap_parse.h>
 #include <memory/pmm.h>
+#include <memory/pmm_provider.h>
 #include <memory/map.h>
+#include <memory/heap.h>
 #include <kernel.h>
 
 extern char _physStart[], _physEnd[], _vStart[], _vEnd[];
@@ -19,9 +21,9 @@ void arch_kinit(u32 multiboot2Magic, u32 multiboot2InfoAddr) {
 
 	pmm_init((uintptr_t)_vEnd);
 
+    hal_register_device(pmm_hal_registration);
     hal_register_device(serial_hal_registration);
     hal_register_device(rtc_hal_registration);
-    HAL_init();
 
     gdt_init();
 

@@ -200,7 +200,7 @@ static void high_reserve(void) {
 *	-Frees pageCount pages starting at addr
 *	-Returns 0 if all pages were freed successfully. Returns 1 if any page failed
 */
-void pmm_init(u64 addr) {
+void pmm_init(phys_addr_t addr) {
 	u64 totalMem = (u64)memory_map_get_max_addr_usable();
 
 	pmm.bitmap = (u32*)((uintptr_t)((addr + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1)));

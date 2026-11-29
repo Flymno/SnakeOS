@@ -23,7 +23,7 @@ typedef uint8_t PallocFlags_t;
 *	-Frees pageCount pages starting at addr
 *	-Returns 0 if all pages were freed successfully. Returns 1 if any page failed
 */
-void pmm_init(u64 addr);
+void pmm_init(phys_addr_t addr);
 u64 palloc(u64 pageCount, PallocFlags_t flags);
 size_t pfree(u64 addr, u64 pageCount);
 
