@@ -65,6 +65,7 @@ void* kmalloc(size_t objSize) {
     if (allocatedPages == NULL) {
         return NULL;
     }
+    allocatedPages = p2v(allocatedPages);
 
     BigAllocation_t* newAlloc = kmalloc(sizeof(BigAllocation_t));
     if (!newAlloc) {
@@ -72,7 +73,7 @@ void* kmalloc(size_t objSize) {
         return NULL;
     }
 
-    newAlloc->baseAddr = p2v((uintptr_t)allocatedPages);
+    newAlloc->baseAddr = (uintptr_t)allocatedPages;
     newAlloc->pageCount = pageCount;
 
     newAlloc->next = bigAllocationList;
