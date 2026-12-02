@@ -112,7 +112,7 @@ static RTCTimeData_t x64_rtc_current_time(void) {
     return readRTC1;
 }
 
-static status_t control(uint32_t CMD, hal_arg_t in, hal_arg_t out) {
+static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
     (void)in;
     
     switch (CMD)

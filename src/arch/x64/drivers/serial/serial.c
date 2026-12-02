@@ -37,7 +37,7 @@ static size_t serial_can_write(void) {
 	return inb(0x3f8 + 5) & 0x20;
  }
 
-static status_t control(uint32_t CMD, hal_arg_t in, hal_arg_t out) {
+static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
     switch (CMD)
     {
         case CMD_PUT: {

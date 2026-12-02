@@ -85,7 +85,14 @@ status_t hal_register_device(hal_registration_callback_t cb) {
                     }
                     break;
                 }
-                
+
+                case DEV_CPU: {
+                    if (!HAL->active_cpu) {
+                        HAL->active_cpu = newDevice;
+                    }
+                    break;
+                }
+
                 default:
                     break;
             }

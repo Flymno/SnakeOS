@@ -7,7 +7,7 @@
 #include <memory/heap.h>
 #include <lib/string.h>
 
-static status_t control(uint32_t CMD, hal_arg_t in, hal_arg_t out) {
+static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
     switch (CMD)
     {
         case CMD_INIT: {

@@ -16,9 +16,12 @@
 
 /* Device Definitions */
 #define DEV_CONSOLE 0
-#define DEV_MMU 1
-#define DEV_RTC 2
-#define DEV_PAGE_PROVIDER 3
+#define DEV_RTC 1
+#define DEV_CPU 2
+#define DEV_MMU 3
+#define DEV_INTERRUPT_HANDLER 4
+#define DEV_PAGE_PROVIDER 5
+
 
 /* Command Data Defitions */
 typedef struct CmdIdentResponse
@@ -36,9 +39,11 @@ typedef struct HALDevice_t
 typedef struct
 {
     HALDevice_t* active_console;
-    HALDevice_t* active_mmu;
-    HALDevice_t* active_page_provider;
     HALDevice_t* active_rtc;
+    HALDevice_t* active_cpu;
+    HALDevice_t* active_mmu;
+    HALDevice_t* active_interrupt_handler;
+    HALDevice_t* active_page_provider;
 } HAL_t;
 
 typedef HALDevice_t* (*hal_registration_callback_t)();

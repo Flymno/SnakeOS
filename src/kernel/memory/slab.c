@@ -4,6 +4,7 @@
 #include <memory/slab.h>
 #include <lib/stdio.h>
 #include <hal/hal.h>
+#include <drivers/page_provider.h>
 
 static u32 slab_get_checksum(SlabPage_t* slab) {
     return SLAB_MAGIC ^ ((uintptr_t)slab) ^ slab->objSize;
@@ -28,7 +29,7 @@ static void slab_init_new(SlabPage_t** slabList, size_t objSize) {
         slab = (SlabPage_t *)rawMem;
         slab->provider = NULL;
     } else {
-        HAL->active_page_provider->control(CMD_CTRL, (hal_arg_t)0, (hal_arg_t)&rawMem);
+        rawMem = page_alloc(1);
         if (!rawMem) {
             printf("\nPANIC! FATAL: Out of memory\n");
             return;
