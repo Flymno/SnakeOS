@@ -1,5 +1,5 @@
-#ifndef CTYPE_H_
-#define CTYPE_H_
+#ifndef LIB_CTYPE_H_
+#define LIB_CTYPE_H_
 
 #include <common/types.h>
 

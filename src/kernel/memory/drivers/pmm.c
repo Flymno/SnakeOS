@@ -3,7 +3,7 @@
 #include <memory/pmm.h>
 #include <common/types.h>
 #include <common/memory_defs.h>
-#include <memory/pmm_provider.h>
+#include <memory/drivers/pmm.h>
 #include <memory/heap.h>
 #include <lib/string.h>
 

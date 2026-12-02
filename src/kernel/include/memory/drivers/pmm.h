@@ -1,5 +1,5 @@
-#ifndef PMM_PROVIDER_H_
-#define PMM_PROVIDER_H_
+#ifndef MEMORY_DRIVERS_PMM_H_
+#define MEMORY_DRIVERS_PMM_H_
 
 #include <hal/hal.h>
 

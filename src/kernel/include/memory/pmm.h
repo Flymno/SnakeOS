@@ -1,5 +1,5 @@
-#ifndef PMM_H_
-#define PMM_H_
+#ifndef MEMORY_PMM_H_
+#define MEMORY_PMM_H_
 
 /* ---------------- Includes ---------------- */
 #include <common/types.h>

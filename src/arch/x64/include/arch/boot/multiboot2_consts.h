@@ -1,5 +1,5 @@
-#ifndef MULTIBOOT2_CONSTS_H_
-#define MULTIBOOT2_CONSTS_H_
+#ifndef ARCH_BOOT_MULTIBOOT2_CONSTS_H_
+#define ARCH_BOOT_MULTIBOOT2_CONSTS_H_
 
 /* ---------------- Public Constants ---------------- */
 #define MULTIBOOT2_MAGIC 0x36d76289

@@ -1,5 +1,5 @@
-#ifndef RTC_H_
-#define RTC_H_
+#ifndef ARCH_DRIVERS_RTC_H_
+#define ARCH_DRIVERS_RTC_H_
 
 #include <hal/hal.h>
 

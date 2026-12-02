@@ -1,5 +1,5 @@
-#ifndef HEAP_H_
-#define HEAP_H_
+#ifndef MEMORY_HEAP_H_
+#define MEMORY_HEAP_H_
 
 #include <common/types.h>
 

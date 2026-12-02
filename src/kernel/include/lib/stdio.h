@@ -1,5 +1,5 @@
-#ifndef STDIO_H_
-#define STDIO_H_
+#ifndef LIB_STDIO_H_
+#define LIB_STDIO_H_
 
 #include <common/types.h>
 #include <stdarg.h>

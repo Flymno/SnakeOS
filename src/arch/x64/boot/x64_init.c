@@ -7,7 +7,7 @@
 #include <arch/boot/multiboot2.h>
 #include <arch/boot/mmap_parse.h>
 #include <memory/pmm.h>
-#include <memory/pmm_provider.h>
+#include <memory/drivers/pmm.h>
 #include <memory/map.h>
 #include <memory/heap.h>
 #include <kernel.h>

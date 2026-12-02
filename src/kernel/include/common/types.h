@@ -1,5 +1,5 @@
-#ifndef SNAKEOS_TYPES_H_
-#define SNAKEOS_TYPES_H_
+#ifndef COMMON_TYPES_H_
+#define COMMON_TYPES_H_
 
 #include <stdint.h>
 #include <stddef.h>

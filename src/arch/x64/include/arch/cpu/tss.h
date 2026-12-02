@@ -1,5 +1,5 @@
-#ifndef TSS_H_
-#define TSS_H_
+#ifndef ARCH_CPU_TSS_H_
+#define ARCH_CPU_TSS_H_
 
 #include <common/types.h>
 

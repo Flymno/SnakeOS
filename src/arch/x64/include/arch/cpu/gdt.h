@@ -1,5 +1,5 @@
-#ifndef GDT_H_
-#define GDT_H_
+#ifndef ARCH_CPU_GDT_H_
+#define ARCH_CPU_GDT_H_
 
 #define GDT_KERNEL_CODE 0x08
 #define GDT_KERNEL_DATA 0x10

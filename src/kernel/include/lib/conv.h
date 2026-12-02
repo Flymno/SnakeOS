@@ -1,5 +1,5 @@
-#ifndef CONV_H_
-#define CONV_H_
+#ifndef LIB_CONV_H_
+#define LIB_CONV_H_
 
 #include <common/types.h>
 

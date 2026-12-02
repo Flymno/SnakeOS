@@ -1,5 +1,5 @@
-#ifndef CPU_H_
-#define CPU_H_
+#ifndef ARCH_DRIVERS_CPU_H_
+#define ARCH_DRIVERS_CPU_H_
 
 #include <hal/hal.h>
 

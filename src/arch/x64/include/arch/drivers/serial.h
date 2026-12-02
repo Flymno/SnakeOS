@@ -1,5 +1,5 @@
-#ifndef SERIAL_H_
-#define SERIAL_H_
+#ifndef ARCH_DRIVERS_SERIAL_H_
+#define ARCH_DRIVERS_SERIAL_H_
 
 #include <hal/hal.h>
 

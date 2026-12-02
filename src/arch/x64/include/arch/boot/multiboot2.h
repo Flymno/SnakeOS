@@ -1,5 +1,5 @@
-#ifndef MULTIBOOT2_H_
-#define MULTIBOOT2_H_
+#ifndef ARCH_BOOT_MULTIBOOT2_H_
+#define ARCH_BOOT_MULTIBOOT2_H_
 
 /* ---------------- Includes ---------------- */
 #include <common/types.h>

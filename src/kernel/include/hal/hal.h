@@ -1,5 +1,5 @@
-#ifndef HAL_H_
-#define HAL_H_
+#ifndef HAL_HAL_H_
+#define HAL_HAL_H_
 
 #include <common/types.h>
 

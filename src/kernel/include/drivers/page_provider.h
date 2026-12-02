@@ -1,5 +1,5 @@
-#ifndef PAGE_PROVIDER_H_
-#define PAGE_PROVIDER_H_
+#ifndef DRIVERS_PAGE_PROVIDER_H_
+#define DRIVERS_PAGE_PROVIDER_H_
 
 #include <common/types.h>
 

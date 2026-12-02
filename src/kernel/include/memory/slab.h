@@ -1,5 +1,5 @@
-#ifndef SLAB_H_
-#define SLAB_H_
+#ifndef MEMORY_SLAB_H_
+#define MEMORY_SLAB_H_
 
 #include <common/types.h>
 #include <hal/hal.h>

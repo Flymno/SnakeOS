@@ -1,5 +1,5 @@
-#ifndef MAP_H_
-#define MAP_H_
+#ifndef MEMORY_MAP_H_
+#define MEMORY_MAP_H_
 
 #include <common/types.h>
 

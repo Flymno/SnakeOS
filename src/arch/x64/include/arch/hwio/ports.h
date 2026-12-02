@@ -1,5 +1,5 @@
-#ifndef PORTS_H_
-#define PORTS_H_
+#ifndef ARCH_HWIO_PORTS_H_
+#define ARCH_HWIO_PORTS_H_
 
 /* ---------------- Includes ---------------- */
 #include <common/types.h>
