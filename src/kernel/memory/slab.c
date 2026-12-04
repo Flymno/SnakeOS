@@ -5,6 +5,7 @@
 #include <lib/stdio.h>
 #include <hal/hal.h>
 #include <drivers/page_provider.h>
+#include <panic.h>
 
 static u32 slab_get_checksum(SlabPage_t* slab) {
     return SLAB_MAGIC ^ ((uintptr_t)slab) ^ slab->objSize;
@@ -18,11 +19,11 @@ static void slab_init_new(SlabPage_t** slabList, size_t objSize) {
     objSize = (objSize + 7) & ~7;
 
     if (!HAL->active_page_provider) {
-        rawMem = (void*)palloc(1, PALLOC_LOWMEM);
+        rawMem = (void*)palloc(1);
         if (rawMem) {
             rawMem = (void*)p2v((uintptr_t)rawMem);
         } else {
-            printf("\nPANIC! FATAL: Out of memory\n");
+            kpanic("Out of Memory!");
             return;
         }
 
@@ -31,7 +32,7 @@ static void slab_init_new(SlabPage_t** slabList, size_t objSize) {
     } else {
         rawMem = page_alloc(1);
         if (!rawMem) {
-            printf("\nPANIC! FATAL: Out of memory\n");
+            kpanic("Out of Memory!");
             return;
         }
 

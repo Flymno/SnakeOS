@@ -82,7 +82,7 @@ void* kmalloc(size_t objSize) {
     BigAllocation_t* newAlloc;
 
     if (!HAL->active_page_provider) {
-        allocatedPages = (void*)palloc(pageCount, PALLOC_LOWMEM);
+        allocatedPages = (void*)palloc(pageCount);
         if (allocatedPages == NULL) {
             return NULL;
         }

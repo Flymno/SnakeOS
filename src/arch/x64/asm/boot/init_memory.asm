@@ -13,9 +13,9 @@ section .bootstrap.bss nobits noexec write alloc
 align 4096
 
 earlyPML4: resq 512
-earlyPDPLow: resq 512
+earlyPDPMirror: resq 512
 earlyPDPHigh: resq 512
-earlyPDShared: resq 512
+earlyPDKernel: resq 512
 
 earlyGDT: resq 3
 
@@ -38,62 +38,56 @@ init_early_paging:
     cld
 
     mov edi, earlyPML4            ;Clear earlyPML4
-    mov eax, 0
-    mov ecx, 1024
+    xor eax, eax
+    mov ecx, 4096
     rep stosd
 
-    mov edi, earlyPDPLow          ;Clear earlyPDPLow
-    mov eax, 0
-    mov ecx, 1024
-    rep stosd
+    xor esi, esi
+.populateMirror:
+    cmp esi, 512
+    jge .populatedMirror
 
-    mov edi, earlyPDPHigh         ;Clear earlyPDPHigh
-    mov eax, 0
-    mov ecx, 1024
-    rep stosd
+    mov eax, esi
+    shl eax, 30
+    or eax, PAGE_HUGE | PAGE_PRESENT | PAGE_WRITABLE
 
-    mov edi, earlyPDShared        ;Clear earlyPDShared
-    mov eax, 0
-    mov ecx, 1024
-    rep stosd
+    mov edx, esi
+    shr edx, 2
 
-    mov esi, 0
-.populatePD:
+    mov [earlyPDPMirror + esi * 8], eax
+    mov [earlyPDPMirror + esi * 8 + 4], edx
+
+    inc esi
+    jmp .populateMirror
+
+.populatedMirror:
+    xor esi, esi
+.populateKernel:
     cmp esi, 4
-    jge .populatedPD
+    jge .populatedKernel
 
     mov eax, esi
     shl eax, 21
-    or eax, PAGE_HUGE
-    or eax, PAGE_PRESENT
-    or eax, PAGE_WRITABLE
+    or eax, PAGE_HUGE | PAGE_PRESENT | PAGE_WRITABLE
 
-    mov ebx, 511
-    sub ebx, esi
-
-    mov [earlyPDShared + esi * 8], eax
-    mov [earlyPDShared + ebx * 8], eax
+    mov [earlyPDKernel + esi * 8], eax
 
     inc esi
-    jmp .populatePD
+    jmp .populateKernel
 
-.populatedPD:
-    mov eax, earlyPDPLow
-    or eax, PAGE_PRESENT
-    or eax, PAGE_WRITABLE
+.populatedKernel:
+    mov eax, earlyPDPMirror
+    or eax, PAGE_PRESENT | PAGE_WRITABLE
     mov [earlyPML4], eax
+    mov [earlyPML4 + 256 * 8], eax
 
     mov eax, earlyPDPHigh
-    or eax, PAGE_PRESENT
-    or eax, PAGE_WRITABLE
+    or eax, PAGE_PRESENT | PAGE_WRITABLE
     mov [earlyPML4 + 511 * 8], eax
 
-    mov eax, earlyPDShared
-    or eax, PAGE_PRESENT
-    or eax, PAGE_WRITABLE
-    mov [earlyPDPLow], eax
+    mov eax, earlyPDKernel
+    or eax, PAGE_PRESENT | PAGE_WRITABLE
     mov [earlyPDPHigh + 510 * 8], eax
-
     mov eax, earlyPML4
     ret
 

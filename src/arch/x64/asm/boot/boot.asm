@@ -65,6 +65,7 @@ long_mode:                   ;Long Mode Entry Point
 section .bss
 align 16
 
+global stack_top
 stack_bottom:
 resb 16384
 stack_top:
@@ -73,7 +74,7 @@ section .text
 extern arch_kinit
 _kStart:
 	mov rsp, stack_top       ;Set stack pointer to top of stack
-	mov rbp, rsp
+	xor rbp, rbp
 
 	mov eax, [mb2_magic]     ;Reload Multiboot2 info to be passed to kernel entry
 	mov rdi, rax

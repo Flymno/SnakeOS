@@ -22,6 +22,10 @@ static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
             PageProviderReq_t *req = (PageProviderReq_t *)in;
             switch (req->op)
             {
+                case PAGE_OP_NOP: {
+                    return SUCCESS;
+                }
+
                 case PAGE_OP_ALLOC: {
                     req->addr = NULL;
 
@@ -32,7 +36,7 @@ static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
                     void** outAddr = (void**)out;
                     *outAddr = NULL;
 
-                    phys_addr_t phys = palloc(req->pageCount, PALLOC_LOWMEM);
+                    phys_addr_t phys = palloc(req->pageCount);
                     if (phys == 0) {
                         return ERR_NO_MEM;
                     }

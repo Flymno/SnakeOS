@@ -4,6 +4,8 @@
 #include <lib/stdio.h>
 #include <memory/map.h>
 #include <memory/heap.h>
+#include <kernel.h>
+#include <panic.h>
 
 static void memory_map_dump_callback(const MemoryRegion_t* region) {
     const char* status = (region->type == MEMORY_REGION_USABLE) ? "USABLE" : "RESERVED";
@@ -52,4 +54,6 @@ void kmain(void) {
 
     memory_map_dump();
     printf("\n");
+
+    kpanic(NULL);
 }

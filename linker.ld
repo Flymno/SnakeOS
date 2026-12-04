@@ -72,7 +72,4 @@ SECTIONS
 
 	_physEnd = . - 0xFFFFFFFF80000000;
 	_vEnd = .;
- 
-	/* The compiler may produce other sections, by default it will put them in
-	   a segment with the same name. Simply add stuff here as needed. */
 }

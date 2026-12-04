@@ -1,17 +1,54 @@
 #include <hal/hal.h>
+#include <hal/cpu.h>
 #include <common/types.h>
 #include <lib/string.h>
 #include <memory/heap.h>
+#include <arch/cpu/gdt.h>
+#include <arch/cpu/tss.h>
+#include <arch/drivers/cpu.h>
 
 static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
-    (void)in;
-
     switch (CMD)
     {
         case CMD_INIT: {
+            tss_init();
+            gdt_init();
             return SUCCESS;
         }
         
+        case CMD_CTRL: {
+            if (!in) {
+                return ERR_INVALID_ARG;
+            }
+
+            CpuRequest_t *req = (CpuRequest_t *)in;
+            switch (req->op)
+            {
+                case CPU_OP_NOP: {
+                    return SUCCESS;
+                }
+
+                case CPU_OP_HALT: {
+                    __asm__ volatile("hlt");
+                    return SUCCESS;
+                }
+
+                case CPU_OP_IRQ_ENABLE: {
+                    __asm__ volatile("sti" ::: "memory");
+                    return SUCCESS;
+                }
+
+                case CPU_OP_IRQ_DISABLE: {
+                    __asm__ volatile("cli" ::: "memory");
+                    return SUCCESS;
+                }
+                
+                default: {
+                    return ERR_INVALID_ARG;
+                }
+            }
+        }
+
         case CMD_IDENT: {
             if (!out) {
                 return ERR_INVALID_ARG;

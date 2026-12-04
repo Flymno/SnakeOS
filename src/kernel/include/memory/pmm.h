@@ -4,10 +4,6 @@
 /* ---------------- Includes ---------------- */
 #include <common/types.h>
 
-/* ---------------- Public Constants ---------------- */
-#define PALLOC_ANY       0
-#define PALLOC_LOWMEM    1
-
 #define PAGE_SIZE 4096
 
 /* ---------------- Public Types ---------------- */
@@ -24,7 +20,7 @@ typedef uint8_t PallocFlags_t;
 *	-Returns 0 if all pages were freed successfully. Returns 1 if any page failed
 */
 void pmm_init(phys_addr_t addr);
-u64 palloc(u64 pageCount, PallocFlags_t flags);
+phys_addr_t palloc(u64 pageCount);
 size_t pfree(u64 addr, u64 pageCount);
 
 #endif

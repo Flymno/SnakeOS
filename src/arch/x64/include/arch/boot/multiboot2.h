@@ -17,6 +17,6 @@ typedef void (*multiboot2_tag_callback_t)(const void *tag);
 */
 status_t multiboot2_verify(u32 multiboot2Magic);
 void multiboot2_register_callback(multiboot2_tag_callback_t callback);
-void multiboot2_init(u32 multiboot2InfoAddr);
+void multiboot2_init(virt_addr_t multiboot2InfoAddr);
 
 #endif

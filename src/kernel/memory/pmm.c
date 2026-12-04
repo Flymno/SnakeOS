@@ -41,7 +41,6 @@ static void bitmap_clear_region_callback(const MemoryRegion_t* region);
 static size_t bitmap_find_run(u64 start, u64 end, u64 pageCount, u64* outIndex);
 static void low_reserve(void);
 static void bitmap_allocate(void);
-static void high_reserve(void);
 
 /* ---------------- Internal Helper Implementation ----------------
 * static BitmapLocation_t get_location(uint64_t pageIndex)
@@ -65,8 +64,6 @@ static void high_reserve(void);
 *   -Reserves pages for the kernel code, early paging structures, and low-mem
 * static void bitmap_allocate(void)
 *   -Reserves pages for the bitmap itself
-* static void high_reserve(void)
-*	-Reserves all pages above 4GB as they are not accessible in protected mode
 */
 static BitmapLocation_t get_location(u64 pageIndex) {
 	BitmapLocation_t location;
@@ -181,15 +178,6 @@ static void bitmap_allocate(void) {
 	}
 }
 
-static void high_reserve(void) {
-	u64 limitBoundaryPage = ((u64)0x100000000ULL) / PAGE_SIZE;
-	if (pmm.totalPages > limitBoundaryPage) {
-		for (u64 pageIndex = limitBoundaryPage; pageIndex < pmm.totalPages; pageIndex ++) {
-			bitmap_set(pageIndex);
-		}
-	}
-}
-
 /* ---------------- Public API Implementation ---------------- 
 * void pmm_init(uint64_t addr)
 *	-Initialises the physical memory manager, placing bitmap at addr
@@ -216,27 +204,24 @@ void pmm_init(phys_addr_t addr) {
 	memory_map_foreach_usable(bitmap_clear_region_callback);
 	low_reserve();
 	bitmap_allocate();
-	high_reserve();
 	bitmap_set(address_to_page(0x0));
 
 	printf("> Bitmap Initialised! Size: %#08x\n", ((pmm.bitmapLength * sizeof(u32)) + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1));
 
-	pmm.lastAllocatedIndex = address_to_page(0x00800000);
+	pmm.lastAllocatedIndex = 0;
 }
 
-u64 palloc(u64 pageCount, PallocFlags_t flags) {
+u64 palloc(u64 pageCount) {
 	size_t status = 0;
 	u64 foundIndex = 0;
 
 	if (pmm.bitmapLength == 0) {
 		printf("NO MEMORY!! PANIC!!\n");
-	} else if (flags == PALLOC_ANY) {
+	} else {
 		status = bitmap_find_run(pmm.lastAllocatedIndex, pmm.totalPages, pageCount, &foundIndex);
 		if (status == 1) {
-			status = bitmap_find_run(address_to_page(0x00800000), pmm.lastAllocatedIndex, pageCount, &foundIndex);
+			status = bitmap_find_run(0, pmm.lastAllocatedIndex, pageCount, &foundIndex);
 		}
-	} else if (flags == PALLOC_LOWMEM) {
-		status = bitmap_find_run(0, address_to_page(0x00800000), pageCount, &foundIndex);
 	}
 
 	if (status == 0) {

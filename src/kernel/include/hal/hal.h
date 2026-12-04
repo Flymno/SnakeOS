@@ -6,21 +6,23 @@
 #define HAL_DEV_NAME_MAX 64
 
 /* Command Definitions */
-#define CMD_PUT 0
-#define CMD_WRITE 1
-#define CMD_GET 2
-#define CMD_READ 3
-#define CMD_INIT 4
-#define CMD_IDENT 5
-#define CMD_CTRL 6
+#define CMD_NOP 0
+#define CMD_PUT 1
+#define CMD_WRITE 2
+#define CMD_GET 3
+#define CMD_READ 4
+#define CMD_INIT 5
+#define CMD_IDENT 6
+#define CMD_CTRL 7
 
 /* Device Definitions */
-#define DEV_CONSOLE 0
-#define DEV_RTC 1
-#define DEV_CPU 2
-#define DEV_MMU 3
-#define DEV_INTERRUPT_HANDLER 4
-#define DEV_PAGE_PROVIDER 5
+#define DEV_NONE 0
+#define DEV_CONSOLE 1
+#define DEV_RTC 2
+#define DEV_CPU 3
+#define DEV_MMU 4
+#define DEV_INTERRUPT_HANDLER 5
+#define DEV_PAGE_PROVIDER 6
 
 
 /* Command Data Defitions */
