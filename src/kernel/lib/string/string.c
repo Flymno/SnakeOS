@@ -26,7 +26,7 @@ void* memset(void *dest, u8 value, size_t n) {
 char* strcpy(char* dest, const char* src) {
 	size_t len = 0;
 	len = strlen(src);
-	for (size_t i = 0; i < len; i++) {
+	for (size_t i = 0; i <= len; i++) {
 		dest[i] = src[i];
 	}
 	return dest;
@@ -42,17 +42,21 @@ size_t strlen(const char* str)
 
 char* strcat(char* dest, const char* src) {
 	size_t dest_len = strlen(dest);
-	for (size_t i = dest_len; src[i - dest_len] != '\0'; i++) {
-		dest[i] = src[i - dest_len];
-	};
+	size_t i = 0;
+    while (src[i] != '\0') {
+        dest[dest_len + i] = src[i];
+        i++;
+    }
 	return dest;
 }
 
 char* strncat(char* dest, const char* src, size_t n) {
 	size_t dest_len = strlen(dest);
-	for (size_t i = dest_len; i < (n + dest_len) && src[i - dest_len] != '\0'; i++) {
-		dest[i] = src[i - dest_len];
-	};
+	size_t i = 0;
+    while (i < n && src[i] != '\0') {
+        dest[dest_len + i] = src[i];
+        i++;
+    }
 	return dest;
 }
 

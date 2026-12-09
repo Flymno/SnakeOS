@@ -1,4 +1,6 @@
 obj/
-build/
+build/*.bin
+build/*.iso
+build/iso/boot/*.elf
 .vscode/
-myos.bin
+todo.md

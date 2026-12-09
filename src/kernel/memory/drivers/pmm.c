@@ -36,7 +36,7 @@ static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
                     void** outAddr = (void**)out;
                     *outAddr = NULL;
 
-                    phys_addr_t phys = palloc(req->pageCount);
+                    phys_addr_t phys = pmm_alloc(req->pageCount, MEM_ZONE_NORMAL);
                     if (phys == 0) {
                         return ERR_NO_MEM;
                     }
@@ -50,11 +50,15 @@ static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
                         return ERR_INVALID_ARG;
                     }
 
-                    pfree(v2p((uintptr_t)req->addr), req->pageCount);
-                    if (out) {
-                        *(void**)out = NULL;
+                    if (IS_OK(pmm_free(v2p((uintptr_t)req->addr), req->pageCount))) {
+                        if (out) {
+                            *(void**)out = NULL;
+                        }
+                        return SUCCESS;
+                    } else {
+                        return ERR_GENERIC;
                     }
-                    return SUCCESS;
+                    
                 }
 
                 default:

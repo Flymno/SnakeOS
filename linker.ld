@@ -35,41 +35,58 @@ SECTIONS
 		*(.bootstrap.data)
 	} :bootdata
 	
-	. += 0xFFFFFFFF80000000;
-	_physStart = . - 0xFFFFFFFF80000000;
+	KERNEL_PHYS_BASE = 0x00200000;
+	KERNEL_VIRT_BASE = 0xFFFFFFFF80000000;
+	KERNEL_OFFSET = KERNEL_VIRT_BASE - KERNEL_PHYS_BASE;
+
+	. = KERNEL_VIRT_BASE;
+
 	_vStart = .;
+	_physStart = . - KERNEL_OFFSET;
 
-	_textStart = .;
-	_physTextStart = . - 0xFFFFFFFF80000000;
-	.text ALIGN(4K) : AT (ADDR (.text) - 0xFFFFFFFF80000000)
+	.text ALIGN(4K) : AT (ADDR (.text) - KERNEL_OFFSET)
 	{
-		*(.text)
+		_textStart = .;
+		_physTextStart = . - KERNEL_OFFSET;
+		*(.text .taxt.*)
+		_textEnd = .;
 	} :text
-	_textEnd = .;
 
-	.rodata ALIGN(4K) : AT (ADDR (.rodata) - 0xFFFFFFFF80000000)
+	.rodata ALIGN(4K) : AT (ADDR (.rodata) - KERNEL_OFFSET)
 	{
 		_roStart = .;
-		_physRoStart = . - 0xFFFFFFFF80000000;
+		_physRoStart = . - KERNEL_OFFSET;
 		*(.rodata .rodata.*)
 		_roEnd = .;
 	} :ro
  
 	
-	.data ALIGN(4K) : AT (ADDR (.data) - 0xFFFFFFFF80000000)
+	.data ALIGN(4K) : AT (ADDR (.data) - KERNEL_OFFSET)
 	{
 		_dataStart = .;
-		_physDataStart = . - 0xFFFFFFFF80000000;
-		*(.data)
+		_physDataStart = . - KERNEL_OFFSET;
+		*(.data .data.*)
 	} :data
 
-	.bss ALIGN(4K) : AT (ADDR (.bss) - 0xFFFFFFFF80000000)
+	.bss ALIGN(4K) : AT (ADDR (.bss) - KERNEL_OFFSET)
 	{
 		*(COMMON)
-		*(.bss)
+		*(.bss .bss.*)
+		. = ALIGN(4K);
 	} :data
-	_dataEnd = .;
 
-	_physEnd = . - 0xFFFFFFFF80000000;
+	_dataEnd = .;
 	_vEnd = .;
+
+	.debug_info     0 : { *(.debug_info .gnu.linkonce.wi.*) }
+    .debug_abbrev   0 : { *(.debug_abbrev) }
+    .debug_line     0 : { *(.debug_line .debug_line.* .debug_line_end) }
+    .debug_frame    0 : { *(.debug_frame) }
+    .debug_str      0 : { *(.debug_str) }
+    .debug_loc      0 : { *(.debug_loc) }
+    .debug_loclists 0 : { *(.debug_loclists) }
+    .debug_ranges   0 : { *(.debug_ranges) }
+    .debug_rnglists 0 : { *(.debug_rnglists) }
+    .debug_aranges  0 : { *(.debug_aranges) }
+    .debug_macro    0 : { *(.debug_macro) }
 }

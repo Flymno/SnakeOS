@@ -19,7 +19,7 @@ static void slab_init_new(SlabPage_t** slabList, size_t objSize) {
     objSize = (objSize + 7) & ~7;
 
     if (!HAL->active_page_provider) {
-        rawMem = (void*)palloc(1);
+        rawMem = (void*)pmm_alloc(1, MEM_ZONE_NORMAL);
         if (rawMem) {
             rawMem = (void*)p2v((uintptr_t)rawMem);
         } else {

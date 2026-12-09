@@ -68,6 +68,7 @@ init_early_paging:
 
     mov eax, esi
     shl eax, 21
+    add eax, 0x200000
     or eax, PAGE_HUGE | PAGE_PRESENT | PAGE_WRITABLE
 
     mov [earlyPDKernel + esi * 8], eax

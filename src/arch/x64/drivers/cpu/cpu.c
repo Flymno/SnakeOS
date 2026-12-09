@@ -5,6 +5,7 @@
 #include <memory/heap.h>
 #include <arch/cpu/gdt.h>
 #include <arch/cpu/tss.h>
+#include <arch/cpu/idt.h>
 #include <arch/drivers/cpu.h>
 
 static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
@@ -13,6 +14,7 @@ static status_t control(u32 CMD, hal_arg_t in, hal_arg_t out) {
         case CMD_INIT: {
             tss_init();
             gdt_init();
+            idt_init();
             return SUCCESS;
         }
         

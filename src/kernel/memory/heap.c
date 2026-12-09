@@ -44,7 +44,7 @@ static bool big_alloc_free(void* obj) {
     if (curr == NULL) return false;
     
     if (curr->provider == NULL) {
-        pfree(v2p(curr->baseAddr), curr->pageCount);
+        pmm_free(v2p(curr->baseAddr), curr->pageCount);
     } else {
         if (curr->provider != HAL->active_page_provider) {
             PageProviderReq_t req = (PageProviderReq_t){
@@ -82,7 +82,7 @@ void* kmalloc(size_t objSize) {
     BigAllocation_t* newAlloc;
 
     if (!HAL->active_page_provider) {
-        allocatedPages = (void*)palloc(pageCount);
+        allocatedPages = (void*)pmm_alloc(pageCount, MEM_ZONE_NORMAL);
         if (allocatedPages == NULL) {
             return NULL;
         }
@@ -90,7 +90,7 @@ void* kmalloc(size_t objSize) {
 
         newAlloc = kmalloc(sizeof(BigAllocation_t));
         if (!newAlloc) {
-            pfree(v2p((uintptr_t)allocatedPages), pageCount);
+            pmm_free(v2p((uintptr_t)allocatedPages), pageCount);
             return NULL;
         }
 

@@ -8,6 +8,13 @@
 #define KERNEL_SCRATCH_BASE 0xFFFFC00000000000ULL
 #define KERNEL_VIRT_BASE    0xFFFFFFFF80000000ULL
 
+#define PAGE_SIZE 4096
+
+#define MEM_ZONE_NORMAL (0U)
+#define MEM_ZONE_DMA32 (1U << 0)
+#define MEM_ZONE_DMA (1U << 1)
+#define MEM_ZONE_MASK (MEM_ZONE_DMA32 | MEM_ZONE_DMA)
+
 #define v2p(addr) ((uintptr_t)(addr) - KERNEL_MIRROR_BASE)
 #define p2v(addr) ((uintptr_t)(addr) + KERNEL_MIRROR_BASE)
 

@@ -1,33 +1,31 @@
 #include <common/types.h>
+#include <common/boot_info.h>
+#include <common/memory_defs.h>
 #include <hal/hal.h>
 #include <hal/rtc.h>
 #include <lib/stdio.h>
-#include <memory/map.h>
 #include <memory/heap.h>
 #include <kernel.h>
 #include <panic.h>
-
-static void memory_map_dump_callback(const MemoryRegion_t* region) {
-    const char* status = (region->type == MEMORY_REGION_USABLE) ? "USABLE" : "RESERVED";
-    
-    printf("%#08x%08x | %#08x%08x | %s\n", 
-           (u32)(region->baseAddr >> 32), (u32)region->baseAddr,
-           (u32)(region->regionLen >> 32), (u32)region->regionLen,
-           status);
-}
+#include <memory/pmm.h>
 
 static void memory_map_dump(void) {
+    BootInfo_t* info = (BootInfo_t *)HAL->bootInfo;
+
     printf("\n--- System Memory Map ---\n");
     printf("Base Address         | Length               | Status\n");
     printf("------------------------------------------------------------\n");
     
-    memory_map_foreach_raw(memory_map_dump_callback);
+    for (size_t i = 0; i < info->memoryMapCount; i++) {
+        MemoryRegion_t* region = &info->memoryMap[i];
+
+        const char* status = (region->type == MEMORY_REGION_USABLE) ? "USABLE" : "RESERVED";
     
-    u64 max_addr = memory_map_get_max_addr();
-    printf("------------------------------------------------------------\n");
-    printf("Highest Addressable: %#08x%08x (%d MB)\n", 
-           (u32)(max_addr >> 32), (u32)max_addr, 
-           (u32)(max_addr / 1024 / 1024));
+        printf("%#08x%08x | %#08x%08x | %s\n", 
+            (u32)(region->baseAddr >> 32), (u32)region->baseAddr,
+            (u32)(region->regionLen >> 32), (u32)region->regionLen,
+            status);
+    }
 }
 
 static bool hal_device_dump_callback(const HALDevice_t* device) {
@@ -55,5 +53,26 @@ void kmain(void) {
     memory_map_dump();
     printf("\n");
 
-    kpanic(NULL);
+    phys_addr_t testNorm = pmm_alloc(1, MEM_ZONE_NORMAL);
+    phys_addr_t testDMA32 = pmm_alloc(1, MEM_ZONE_DMA32);
+    phys_addr_t testDMA = pmm_alloc(1, MEM_ZONE_DMA);
+
+    printf("Normal alloc test: %#08x%08x \n", (u32)(testNorm >> 32), (u32)testNorm);
+    printf("DMA32 alloc test: %#08x%08x \n", (u32)(testDMA32 >> 32), (u32)testDMA32);
+    printf("DMA alloc test: %#08x%08x \n", (u32)(testDMA >> 32), (u32)testDMA);
+
+    pmm_free(testNorm, 1);
+    pmm_free(testDMA32, 1);
+    pmm_free(testDMA, 1);
+
+    phys_addr_t reallocNorm = pmm_alloc(1, MEM_ZONE_NORMAL);
+
+    for (size_t i = 0 ; i < 100; i++) {
+        phys_addr_t alloc = pmm_alloc(1, MEM_ZONE_NORMAL);
+    }
+
+    printf("Realloc test (should match 0x10000A000): %#08x%08x\n", (u32)(reallocNorm >> 32), (u32)reallocNorm);
+
+    __asm__ volatile ("int3");
+    kpanic("Reached End of kmain()!");
 }

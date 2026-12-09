@@ -18,8 +18,7 @@ typedef struct __attribute__((packed)) GDTR
 {
     u16 limit;
     virt_addr_t base;
-} GDTR_T;
-
+} GDTR_t;
 
 typedef struct GDTSegmentDescriptor {
     u32 base;
@@ -107,7 +106,7 @@ void gdt_init(void) {
     GDT[5] = tss[0];
     GDT[6] = tss[1];
 
-    GDTR_T gdtr = (GDTR_T){
+    GDTR_t gdtr = (GDTR_t){
         .limit = (sizeof(GDT) - 1),
         .base = (virt_addr_t)&GDT
     };

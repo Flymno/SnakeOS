@@ -40,6 +40,7 @@ typedef struct HALDevice_t
 
 typedef struct
 {
+    void* bootInfo;
     HALDevice_t* active_console;
     HALDevice_t* active_rtc;
     HALDevice_t* active_cpu;

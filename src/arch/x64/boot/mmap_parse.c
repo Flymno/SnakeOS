@@ -1,23 +1,16 @@
 #include <common/types.h>
 #include <arch/boot/multiboot2_consts.h>
-#include <memory/map.h>
+#include <arch/boot/boot_info.h>
+#include <hal/hal.h>
 
 /* ---------------- Internal Types ---------------- */
-typedef struct 
-{
-  u64 addr;
-  u64 len;
-  u32 type;
-  u32 zero;
-} RawMemoryRegion_t;
-
 typedef struct
 {
   u32 type;
   u32 size;
   u32 entrySize;
   u32 entryVersion;
-  RawMemoryRegion_t entries[];  
+  x64MemoryRegion_t entries[];  
 } Multiboot2TagMMap_t;
 
 /* ---------------- Public API Implementation ----------------
@@ -25,7 +18,7 @@ typedef struct
 *	-Initialises memory map from a Multiboot2 memory map tag
 */
 
-void memory_map_multiboot2_init(const void* tag) {
+void memory_map_multiboot2_parse(const void* tag) {
 	const Multiboot2TagMMap_t* mmap_tag = tag;
 
 	if(mmap_tag->type != TAG_MMAP) {
@@ -36,11 +29,25 @@ void memory_map_multiboot2_init(const void* tag) {
 	const u8* entry_ptr = (const u8*)mmap_tag->entries;
 
 	while (entry_ptr < end) {
-		const RawMemoryRegion_t* entry = (const RawMemoryRegion_t*)entry_ptr;
+		const x64MemoryRegion_t* entry = (const x64MemoryRegion_t*)entry_ptr;
 
-        size_t type = (entry->type == MEMORY_AVAILABLE) ? MEMORY_REGION_USABLE : MEMORY_REGION_RESERVED;
+    x64BootInfo_t* info = (x64BootInfo_t *)HAL->bootInfo;
 
-        memory_map_add_region(entry->addr, entry->len, type);
+    if (info->x64MemoryMapCount < MAX_MEMMAP_ENTRIES) {
+      info->x64MemoryMap[info->x64MemoryMapCount++] = *entry;
+    }
+
+    size_t normalisedType = (entry->type == MEMORY_AVAILABLE) ? MEMORY_REGION_USABLE : MEMORY_REGION_RESERVED;
+
+    if (info->base.memoryMapCount < MAX_MEMMAP_ENTRIES) {
+      MemoryRegion_t normalisedEntry = (MemoryRegion_t){
+        .baseAddr = (phys_addr_t)entry->addr,
+        .regionLen = (size_t)entry->len,
+        .type = normalisedType
+      };
+
+      info->base.memoryMap[info->base.memoryMapCount++] = normalisedEntry;
+    }
 
 		entry_ptr += mmap_tag->entrySize;
 	}

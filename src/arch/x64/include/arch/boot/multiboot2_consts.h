@@ -9,6 +9,7 @@
 /* Multiboot tag types (from spec) */
 typedef enum {
 	TAG_END = 0,
+	TAG_MODULE = 3,
 	TAG_MMAP = 6,
 	TAG_FRAMEBUFFER = 8
 } Multiboot2TagType;
